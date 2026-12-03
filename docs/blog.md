@@ -499,7 +499,7 @@ with rasterio.open(out_path, "w", driver="GTiff", height=h, width=w,
 
 `run_aoi` also returns `valid_frac` and the source window. On my machine a 1000x1000 tile takes about 27 seconds.
 
-**And tada, the terrain-corrected image is on disk.** Map pixel to lon/lat, lon/lat to ECEF, ECEF to zero-Doppler time, time to slant range, range to ground range, and back into a radar pixel, then a bilinear blend and a GeoTIFF that shares the DEM's grid.
+**Now finally after all that effort the terrain-corrected image is on disk.**
 
 ![Uncorrected Image](figures/fig4_uncorrected.png)
 
