@@ -246,7 +246,7 @@ def f(tt):
 
 All we need to do is define a search interval. Since we start here the lower limit is the first orbit-time we got in `t_orb[0]`. The upper limit is the last orbit-time `t_orb[-1]`.
 
-After that we compute our Doppler equation for the lower limit and look at its sign. If $D(t) > 0$ then the ground point has already passed. If $D(t) < 0$ then the ground point is approaching. We calculate a middle point which is just the average between the lower and upper limit and check if the point is between low-mid or mid-high. We can then use these bounds as our new starting points. We do this 60 times in our code, this gives us an accurate estimation where the Doppler equation equals zero.
+After that we compute our Doppler equation for the lower limit and look at its sign. If $D(t) > 0$ then the ground point has already passed. If $D(t) < 0$ then the ground point is approaching. We calculate a middle point which is just the average between the lower and upper limit and check if the point is between low-mid or mid-high. In my code I use these bounds as our new starting points. We do this for 60 iterations in the code, this gives us an accurate estimation where the Doppler equation equals zero.
 
 ```
 lo, hi = float(t_orb[0]), float(t_orb[-1]) # search interval
@@ -262,6 +262,7 @@ return 0.5 * (lo + hi)
 ```
 
 Now that we can find the zero Doppler time we have all the tools needed to transform a point in latitude, longitude and height to SAR Azimuth and Range.
+
 The next steps are easy convert the lat/lon to ECEF coordinates and find the zero_doppler_time for it.
 ```python
 P = lla2ecef(lat, lon, h) # convert geographic coordinates to earth centered earth fixed
@@ -286,7 +287,7 @@ def slant_to_ground(sr: float | np.ndarray, t_az: float) -> np.ndarray:
     gr = v
     return gr
 ```
-Now all we have to do is to convert the ground range to pixels in order to get the column of our raster image. The metadata also provides a lookup here.
+All we have to do is to convert the ground range to pixels in order to get the column of our raster image. The metadata also provides a lookup here.
 ```
 tim = io.timing() # load timing metadata
 line = (t - tim["t0"]) / tim["dt_az"]
@@ -295,7 +296,7 @@ line = (t - tim["t0"]) / tim["dt_az"]
 **And tada, we can now convert any Point to our Radar Coordinates and vise versa** 
 
 ## Aligning the SAR image with the DEM
-Now we get into the meat of things! The problem with our doppler time functions is that they are slow when processing a whole image, so we need a vectorized version.
+We get into the meat of things! The problem with our doppler time functions is that they are slow when processing a whole image, so we need a vectorized version.
 
 We start out by converting our dem pixels latitude and longitude to the ECEF coordinate system `P = lla2ecef(lat, lon, h)`. Then we obtain our orbits `t_orb, _, _ = io.orbit_arrays()` 
  
@@ -313,7 +314,7 @@ def f(t):
 f_lo = f(lo)
 ```
 
-We use 60 iterations to find the azimuth time for each point. `lo` and `hi` are 1D arrays and each value is adjusted independently from its neighbours. In every iteration we calculate the midpoints and evaluate the doppler function on them, then compare the sign against the value stored at the lower boundary: wherever `fm` has the same sign as `f_lo`, the root must lie *above* the midpoint, so we move `lo` up, everywhere else we pull `hi` down. Updating `f_lo` together with the boundary keeps the stored sign in sync, so we never have to re-evaluate a boundary.
+We use 60 iterations to find the azimuth time for each point. In every iteration we calculate the midpoints and evaluate the doppler function on them, then compare the sign against the value stored at the lower boundary: wherever `fm` has the same sign as `f_lo`, the root must lie *above* the midpoint, so we move `lo` up, everywhere else we pull `hi` down. Updating `f_lo` together with the boundary keeps the stored sign in sync, so we never have to re-evaluate a boundary.
 
 ```python
 for _ in range(60):
