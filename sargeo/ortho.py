@@ -251,7 +251,6 @@ def run_aoi(
         crs = ds.crs
 
 
-
     # Generate DEM pixel center coordinates.
     cols = np.arange(w) + 0.5
     rows = np.arange(h) + 0.5

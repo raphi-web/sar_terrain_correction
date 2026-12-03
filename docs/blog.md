@@ -49,12 +49,15 @@ SAR does not have the classical X, Y coordinates. We work with azimuth and range
 
 [^ranges]: For flat terrain there are actually two ranges. **Slant range** is the straight line from the object to the radar antenna, and it is what actually gets measured. **Ground range** is the horizontal distance from the nadir.
 
+![Satllite Geometry](docs/figures/fig3_range_geometry.png)
+
 Azimuth really is a time, not a distance. In a naive sense it is the time the Doppler equation equals zero.
 Range is the distance from the antenna to the target, obtained from the delay of the echo. 
 
 **In our little spaceship we don't actually record a target's azimuth time and slant range. We record the echoes. The radar transmits a pulse, and after each one it samples the returning energy.**   
 **Fast time (within a pulse): gives the delay which lets us calculate the slant range**  
 **Slow time (from pulse to pulse): gives the Doppler history so we can calculate the azimuth**
+
 
 ## Parsing the XML
 
@@ -460,13 +463,13 @@ def sample_bilinear(dn, line, pixel, nodata=0.0):
     return out
 ```
 
-The interpolation follows the same vectorized idea as the geocoding:  he first line, `hh, ww = dn.shape`, just unpacks the shape of our SAR chip so we know where the borders are.  Every geocoded point lands inside one cell of the SAR grid, say `line = 3452.7` and `pixel = 912.4`. `l0` and `p0` floor those coordinates to the row above and the column left, the corners of the 2x2 block around the point. `dl = 0.7` and `dp = 0.4` say how far down and how far across the point sits inside that block.
+The interpolation follows the same vectorized idea as the geocoding:  the first line, `hh, ww = dn.shape`, just unpacks the shape of our SAR chip so we know where the borders are.  Every geocoded point lands inside one cell of the SAR grid, say `line = 3452.7` and `pixel = 912.4`. `l0` and `p0` floor those coordinates to the row above and the column left, the corners of the 2x2 block around the point. `dl = 0.7` and `dp = 0.4` say how far down and how far across the point sits inside that block.
 
-The value is the weighted average of the four corners. Each corner gets the product of the complementary fractions: `v00` gets `(1-dl)*(1-dp)`, `v10` gets `dl*(1-dp)`, and so on. The corner closest to the sample point always carries the largest weight, at `dl = dp = 0` the result is exactly `v00`, and the four weights always sum to 1. So the interpolated value can never fall outside the range of its four neighbours.
+The value is the weighted average of the four corners. Each corner gets the product of the complementary fractions: `v00` gets `(1-dl)*(1-dp)`, `v10` gets `dl*(1-dp)`, and so on. The corner closest to the sample point always carries the largest weight, at `dl = dp = 0` the result is `v00`, and the four weights always sum to 1. So the interpolated value can never fall outside the range of its four neighbours.
 
 The four `dn[...]` lookups are the numpy trick. Fancy indexing with paired index arrays grabs one element per output pixel, `dn[l0c[i], p0c[i]]`, all at once. Two arrays index *pairs*.
 
-Sample is valid only when the full 2x2 block lies inside the image. Negative or NaN coordinates would explode the indexing, so we clip them into the valid range, gather safely, and then `out[~ok] = nodata` overwrites the junk.
+Sample is valid only when the full 2x2 block lies inside the image. Negative or NaN coordinates would mess up the indexing, so we clip them into the valid range, and then `out[~ok] = nodata` overwrites the junk.
 
 The GRD is tens of thousands of lines long while our DEM tile only touches a tilted strip of it, so `run_aoi` computes the bounding box of the geocoded footprint and reads exactly that window:
 
@@ -485,7 +488,7 @@ val = sample_bilinear(dn, line - y0, pixel - x0, nodata=nodata)
 out = val.reshape(h, w).astype(np.uint16)
 ```
 
-The `reshape` at the end restores the flattend arrays back to the dems width and height. We reuse the DEM's own transform and CRS, so the GeoTIFF lands pixel-for-pixel on the elevation model by construction:
+The `reshape` at the end restores the flattend arrays back to the DEM's width and height. We reuse the DEM's own transform and CRS, so the GeoTIFF lands pixel-for-pixel on the elevation model by construction:
 
 ```python
 with rasterio.open(out_path, "w", driver="GTiff", height=h, width=w,
@@ -497,6 +500,7 @@ with rasterio.open(out_path, "w", driver="GTiff", height=h, width=w,
 `run_aoi` also returns `valid_frac` and the source window. On my machine a 1000x1000 tile takes about 27 seconds, and the ridge lines in the SAR image land exactly where the DEM hillshade puts them.
 
 **And tada, the terrain-corrected image is on disk.** Map pixel to lon/lat, lon/lat to ECEF, ECEF to zero-Doppler time, time to slant range, range to ground range, and back into a radar pixel, then a bilinear blend and a GeoTIFF that shares the DEM's grid.
+![Uncorrected Image](docs/figures/corrected_scene.png)
 
 ## References
 
