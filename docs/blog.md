@@ -54,8 +54,11 @@ SAR does not have the classical X, Y coordinates. We work with azimuth and range
 Azimuth really is a time, not a distance. In a naive sense it is the time the Doppler equation equals zero.
 Range is the distance from the antenna to the target, obtained from the delay of the echo. 
 
-**In our little spaceship we don't actually record a target's azimuth time and slant range. We record the echoes. The radar transmits a pulse, and after each one it samples the returning energy.**   
+**In our little spaceship we don't actually record a target's azimuth time and slant range. We record the echoes. The radar transmits a pulse, and after each one it samples the returning energy.**  
+
+
 **Fast time (within a pulse): gives the delay which lets us calculate the slant range**  
+
 **Slow time (from pulse to pulse): gives the Doppler history so we can calculate the azimuth**
 
 
