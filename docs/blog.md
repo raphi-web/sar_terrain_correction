@@ -470,7 +470,7 @@ def sample_bilinear(dn, line, pixel, nodata=0.0):
     return out
 ```
 
-The interpolation follows the same vectorized idea as the geocoding:  the first line, `hh, ww = dn.shape`, just unpacks the shape of our SAR chip so we know where the borders are.  Every geocoded point lands inside one cell of the SAR grid, say `line = 3452.7` and `pixel = 912.4`. `l0` and `p0` floor those coordinates to the row above and the column left, the corners of the 2x2 block around the point. `dl = 0.7` and `dp = 0.4` say how far down and how far across the point sits inside that block.
+The interpolation follows the same vectorized idea as the geocoding:  the first line, `hh, ww = dn.shape`, unpacks the shape of our SAR chip so we know where the borders are.  Every geocoded point lands inside one cell of the SAR grid, say `line = 3452.7` and `pixel = 912.4`. `l0` and `p0` floor those coordinates to the row above and the column left, the corners of the 2x2 block around the point. `dl = 0.7` and `dp = 0.4` say how far down and how far across the point sits inside that block.
 
 The value is the weighted average of the four corners. Each corner gets the product of the complementary fractions: `v00` gets `(1-dl)*(1-dp)`, `v10` gets `dl*(1-dp)`, and so on. The corner closest to the sample point always carries the largest weight, at `dl = dp = 0` the result is `v00`, and the four weights always sum to 1. So the interpolated value can never fall outside the range of its four neighbours.
 
