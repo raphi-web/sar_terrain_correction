@@ -108,7 +108,7 @@ $$z = \big(N(1 - e^{2}) + h\big)\sin\varphi$$
 
 with latitude $\varphi$, longitude $\lambda$, and $h$ the **ellipsoidal** height in metres.
 
-The $N$ in $x$ and $y$, but $N(1-e^{2})$ in $z$: geodetic latitude is defined by the surface normal, and on a squashed ellipsoid that normal does not pass through the centre. Get it wrong and the point lands consistently wrong, which is the worst kind of geodesy bug, because nothing crashes and the picture still looks fine.
+The $N$ in $x$ and $y$, but $N(1-e^{2})$ in $z$: geodetic latitude is defined by the surface normal, and on a squashed ellipsoid that normal does not pass through the centre. Get it wrong and the point lands wrong.
 
 In code that is one call. The algebra above is the entire function.
 
@@ -268,7 +268,7 @@ P = lla2ecef(lat, lon, h) # convert geographic coordinates to earth centered ear
 t = zero_doppler_time(P) # find when satellite observed the point
 ```
 
-Now we can calculate the slant range `np.linalg.norm(orbit.position(t) - P)` this can then be converted to ground range using a Horner polynomial. The coefficients for it are already provided in the metadata.
+We can calculate the slant range `np.linalg.norm(orbit.position(t) - P)` this can then be converted to ground range using a Horner polynomial. The coefficients for it are provided in the metadata.
 
 ```
 def slant_to_ground(sr: float | np.ndarray, t_az: float) -> np.ndarray:
@@ -331,7 +331,7 @@ Just like in the scalar version, the answer is the middle of the final bracket:
 t = 0.5 * (lo + hi)
 ```
 
-60 iterations halve the orbit interval by 2^60 that's far beyond what float64 can resolve so the bracket collapses to machine precision after ~30 steps. `t` is now the zero-Doppler acquisition time for every DEM pixel, one vectorized stroke instead of a loop over millions of points.
+60 iterations halve the orbit interval by 2^60 that's beyond what float64 can resolve so the bracket collapses to machine precision after ~30 steps. `t` is now the zero-Doppler acquisition time for every DEM pixel, one vectorized stroke instead of a loop over millions of points.
 
 
 
