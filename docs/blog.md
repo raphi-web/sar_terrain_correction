@@ -26,7 +26,7 @@ Notice that the mountains look kinda distorted? That's because of the side-looki
 With SAR we are not looking straight down (orthogonal) on the landscape, we are looking from the side. 
 This causes **Foreshortening** effects. My goal is to use the DEM to correct these effects.
 
-![Uncorrected Image](figures/fig5_scene.png)
+![Uncorrected Image](figures/fig1_scene.png)
 
 
 ## Refresher in Radar Geometry
@@ -49,7 +49,7 @@ SAR does not have the classical X, Y coordinates. We work with azimuth and range
 
 [^ranges]: For flat terrain there are actually two ranges. **Slant range** is the straight line from the object to the radar antenna, and it is what actually gets measured. **Ground range** is the horizontal distance from the nadir.
 
-![Satllite Geometry](docs/figures/fig3_range_geometry.png)
+![Satllite Geometry](figures/fig2_range_geometry.png)
 
 Azimuth really is a time, not a distance. In a naive sense it is the time the Doppler equation equals zero.
 Range is the distance from the antenna to the target, obtained from the delay of the echo. 
@@ -122,7 +122,7 @@ The SAR image itself agrees: adding a constant offset to the old DEM, the terrai
 
 We have 17 satellite positions and velocities, 10 seconds apart. That table is the entire description of the orbit inside the product.
 
-![Sub-satellite track in kilometres from the scene centre](figures/fig1_track_km.png)
+![Sub-satellite track in kilometres from the scene centre](figures/fig3_track_km.png)
 
 The orange dots are the 17 state vectors, 10 seconds apart, so the table covers 160 seconds of orbit. The thick part of the line is the 40 second acquisition window of this scene. The scene centre P sits about 490 km to the east of the track, which is not a plotting mistake: the radar looks sideways, so it images ground it never flies over. The near edge of this swath is at 30.3° incidence, and at this altitude that lands roughly 490 km from nadir, which is where the scene begins.
 
@@ -497,10 +497,14 @@ with rasterio.open(out_path, "w", driver="GTiff", height=h, width=w,
     dst.write(out, 1)
 ```
 
-`run_aoi` also returns `valid_frac` and the source window. On my machine a 1000x1000 tile takes about 27 seconds, and the ridge lines in the SAR image land exactly where the DEM hillshade puts them.
+`run_aoi` also returns `valid_frac` and the source window. On my machine a 1000x1000 tile takes about 27 seconds.
 
 **And tada, the terrain-corrected image is on disk.** Map pixel to lon/lat, lon/lat to ECEF, ECEF to zero-Doppler time, time to slant range, range to ground range, and back into a radar pixel, then a bilinear blend and a GeoTIFF that shares the DEM's grid.
-![Uncorrected Image](docs/figures/corrected_scene.png)
+
+![Uncorrected Image](figures/fig4_uncorrected.png)
+
+![Corrected Image](figures/fig5_corrected.png)
+
 
 ## References
 

@@ -39,7 +39,7 @@ _AOI = None
 def _aoi():
     global _AOI
     if _AOI is None:
-        out = os.path.join(ROOT, "figures", "_l4_test_aoi.tif")
+        out = os.path.join(os.environ.get("TMPDIR", "/tmp"), "_l4_test_aoi.tif")
         stats = ortho.run_aoi(DEM, GRD, out, 4500, 2500, 200, 200)
         _AOI = (out, stats)
     return _AOI

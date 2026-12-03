@@ -1,26 +1,25 @@
-"""Blog figure: the sub-satellite track in kilometres from the scene centre.
+"""Blog figure 3: sub-satellite track in kilometres from the scene centre.
 
 Replaces the lon/lat version: distances are true, no projection, computed from ECEF.
 
 Run:
-    conda run -n geo python figures/make_fig1_track_km.py
+    conda run -n geo python scripts/make_fig3_track_km.py
 """
 import os
 import sys
 
 import numpy as np
 import matplotlib
-
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from pyproj import Transformer
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 
 from sargeo import io, orbit
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "docs", "figures", "fig1_track_km.png")
+OUT = os.path.join(ROOT, "docs", "figures", "fig3_track_km.png")
 
 LAT, LON = 3, 4
 FG = "#1f2430"
@@ -79,5 +78,5 @@ ax.ticklabel_format(useOffset=False)
 
 fig.tight_layout()
 fig.savefig(OUT, bbox_inches="tight")
-print("wrote", os.path.normpath(OUT), "| track spans",
+print("wrote", OUT, "| track spans",
       f"{np.ptp(tx):.0f} x {np.ptp(ty):.0f} km")
